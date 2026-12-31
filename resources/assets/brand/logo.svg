@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 64" width="248" height="64" role="img" aria-label="HHPhim">
+  <rect width="64" height="64" rx="14" fill="#e50914"/>
+  <path fill="#fff" d="M13 14h9v36h-9zM42 14h9v36h-9zM21 21l22 11-22 11z"/>
+  <g fill="none" stroke-width="7">
+    <path stroke="#fff" d="M81.5 16v32M99.5 16v32M81.5 32h18M112.5 16v32M130.5 16v32M112.5 32h18"/>
+    <path stroke="#e50914" d="M143.5 16v32M143.5 19.5h9.5a8 8 0 0 1 0 16h-9.5M173.5 16v32M173.5 36a7.5 7.5 0 0 1 15 0v12M201.5 25v23M214.5 25v23M214.5 35.5a7 7 0 0 1 14 0v12.5M228.5 35.5a7 7 0 0 1 14 0v12.5"/>
+  </g>
+  <circle cx="201.5" cy="18.5" r="4.2" fill="#e50914"/>
+</svg>

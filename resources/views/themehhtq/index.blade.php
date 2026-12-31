@@ -42,27 +42,44 @@
 
         return $data;
     });
+
+    $isFirstPage = $latestMovies->currentPage() == 1;
+    // từ trang 2 chỉ còn danh sách, để người xem thấy ngay phim của trang đó
+    $heroMovie = $isFirstPage ? ($recommendations->first() ?? $latestMovies->first()) : null;
 @endphp
 
 @section('content')
-    @include('themes::themehhtq.inc.slider_recommended')
-    <div class="container">
+    <h1 class="nf-sr-only" data-en="Latest animated movies | HHPhim">{{ setting('site_homepage_title') }}</h1>
+    @include('themes::themehhtq.inc.hero')
+    <div class="nf-wrap nf-catalog">
+        <h2 class="nf-catalog__title" data-en="Latest updates">Phim mới cập nhật</h2>
+        <ul class="myui-vodlist nf-grid">
+            @foreach ($latestMovies as $movie)
+                <li>
+                    @include('themes::themehhtq.inc.movie_card')
+                </li>
+            @endforeach
+        </ul>
+        {{ $latestMovies->links('themes::themehhtq.inc.pagination') }}
+    </div>
+
+    <div class="container nf-home-extra">
         <div class="row">
-            @foreach ($data as $item)
+            @foreach ($isFirstPage ? $data : [] as $item)
                 <div class="myui-panel myui-panel-bg clearfix">
                     <div class="myui-panel-box clearfix">
                         <div class="myui-panel_bd clearfix">
                             <div class="myui-panel_hd">
                                 <div class="myui-panel__head clearfix"><span class="icon icon-cinema"></span>
-                                    <h3 class="title">{{$item['label']}}</h3>
+                                    <h3 class="title" data-en="{{ \Movie\ThemeHhtq\Support\En::term($item["label"]) }}">{{$item['label']}}</h3>
                                 </div>
                                 @if ($item['link'])
-                                    <a class="more text-muted" href="{{$item['link']}}">Xem thêm <i class="fa fa-angle-right"></i></a>
+                                    <a class="more text-muted" href="{{$item['link']}}"><span data-en="See more">Xem thêm</span> <i class="fa fa-angle-right"></i></a>
                                 @endif
                             </div>
-                            <ul class="myui-vodlist clearfix">
+                            <ul class="myui-vodlist clearfix row-scroll">
                                 @foreach ($item['data'] as $movie)
-                                <li class="col-lg-6 col-md-6 col-sm-4 col-xs-3">
+                                <li>
                                     @include('themes::themehhtq.inc.movie_card')
                                 </li>
                                 @endforeach

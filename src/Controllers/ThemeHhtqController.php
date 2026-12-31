@@ -4,6 +4,7 @@ namespace Movie\ThemeHhtq\Controllers;
 
 use Backpack\Settings\app\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Movie\Core\Models\Actor;
 use Movie\Core\Models\Catalog;
 use Movie\Core\Models\Category;
@@ -58,8 +59,19 @@ class ThemeHhtqController
                 'section_name' => "Tìm kiếm phim: $request->search"
             ]);
         }
+        // khung "Phim mới cập nhật" có phân trang, dùng chung số phim mỗi trang với trang lọc và thể loại
+        $perPage = (int) get_theme_option('per_page_limit') ?: 10;
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        // chỉ cache phim và tổng số, không cache paginator để link không dính tên miền của lần tạo cache
+        [$movies, $total] = Cache::remember("site.movies.updated.$perPage.$page", Setting::get('site_cache_ttl', 5 * 60), function () use ($page, $perPage) {
+            return [Movie::orderBy('updated_at', 'desc')->forPage($page, $perPage)->get(), Movie::count()];
+        });
+
+        if ($page > 1 && $movies->isEmpty()) abort(404);
+
         return view('themes::themehhtq.index', [
-            'title' => Setting::get('site_homepage_title')
+            'title' => Setting::get('site_homepage_title'),
+            'latestMovies' => new LengthAwarePaginator($movies, $total, $perPage, $page, ['path' => url('/')]),
         ]);
     }
 

@@ -1,153 +1,116 @@
 @extends('themes::themehhtq.layout')
 
 @section('content')
-    <div class="myui-player clearfix">
-        <div class="container">
-            <div class="row">
-                <div class="myui-player__item clearfix h605" style="background-color: #1f1f1f;">
-                    <div class="col-md-wide-75  padding-0 relative clearfix" id="player-left">
-                        <div class="myui-player__box player-fixed">
-                            <a class="player-fixed-off" href="javascript:;" style="display: none;"><i
-                                    class="fa fa-close"></i></a>
-                            <div id="player-area" class="myui-player__video embed-responsive clearfix">
-                            </div>
-                        </div>
-                        <ul class="myui-player__operate" style="background-color: #1b1a25;">
-                            <li>Chọn nguồn phát hoặc tải lại trang khi lỗi</li>
-                            <li>
-                                @foreach ($currentMovie->episodes->where('slug', $episode->slug)->where('server', $episode->server) as $server)
-                                    <a data-id="{{ $server->id }}" data-link="{{ $server->link }}" data-type="{{ $server->type }}"
-                                        onclick="chooseStreamingServer(this)" class="btn btn-default streaming-server">
-                                            <i class='icon-play'></i>
-                                            <span class='title'>VIP #{{ $loop->index + 1 }}</span>
-                                            <span class='loader'></span>
-                                    </a>
-                                @endforeach
-                            </li>
-                            <li>
-                                <a href="javascript:;" onclick="window.location.reload()"><i class="fa fa-spinner"></i> Tải lại trang</a>
-                            </li>
-                        </ul>
-                        <style type="text/css"> .embed-responsive {
-                                padding-bottom: 56.25%;
-                            } </style>
-                        <a class="is-btn hidden-sm hidden-xs" id="player-sidebar-is" href="javascript:;"><i
-                                class="fa fa-angle-right"></i></a>
-                    </div>
-                    <div class="col-md-wide-25 padding-0" id="player-sidebar">
-                        <div class="myui-panel active clearfix">
-                            <div class="myui-panel-box clearfix">
-                                <div class="col-pd clearfix">
-                                    <div class="myui-panel__head active clearfix">
-                                        <h3 class="title text-fff">{{$currentMovie->name}}
-                                            <small class="text-red">Tập {{$episode->name}}</small>
-                                        </h3>
-                                    </div>
-                                    <div class="box-rating">
-                                        <input id="hint_current" type="hidden" value="">
-                                        <input id="score_current" type="hidden"
-                                            value="{{$currentMovie->getRatingStar()}}">
-                                        <div id="star" data-score="{{$currentMovie->getRatingStar()}}"
-                                            style="cursor: pointer; float: left; width: 200px;">
-                                        </div>
-                                        <span id="hint"></span>
-                                        <div id="div_average" style="float:left; line-height:20px; margin:0 5px; ">(<span class="average"
-                                                id="average">{{$currentMovie->getRatingStar()}}</span> đ/<span
-                                                id="rate_count"> /
-                                                {{$currentMovie->getRatingCount()}}</span> lượt)
-                                        </div>
-                                        <meta itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating" />
-                                        <meta itemprop="ratingValue" content="{{$currentMovie->getRatingStar()}}" />
-                                        <meta itemprop="ratingcount" content="{{$currentMovie->getRatingCount()}}" />
-                                        <meta itemprop="bestRating" content="10" />
-                                        <meta itemprop="worstRating" content="1" />
-                                    </div>
-                                    <div class="text-muted">
-                                        <ul class="nav nav-tabs pull-right">
-                                            <li class="dropdown pb10 margin-0">
-                                                <a href="javascript:;" class="padding-0 text-fff" data-toggle="dropdown">Chọn Server ({{count($currentMovie->episodes->groupBy('server'))}}) <i class="fa fa-angle-down"></i></a>
-                                                <div class="dropdown-box bottom">
-                                                    <ul class="item">
-                                                        @foreach ($currentMovie->episodes->sortBy([['server', 'asc']])->groupBy('server') as $server => $data)
-                                                            <li class="@if ($episode->server == $server) active @endif">
-                                                                <a href="#player{{$loop->index}}" tabindex="-1" data-toggle="tab">{{$server}}</a>
-                                                            </li>
-                                                        @endforeach
-                                                    </ul>
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div class="tab-content mb10">
-                                    @foreach ($currentMovie->episodes->sortBy([['server', 'asc']])->groupBy('server') as $server => $data)
-                                        <div id="player{{$loop->index}}" class="tab-pane fade in @if ($episode->server == $server) active @endif clearfix">
-                                            <ul class="myui-content__list playlist clearfix " id="playlist">
-                                                @foreach ($data->sortByDesc('name', SORT_NATURAL)->groupBy('name') as $name => $item)
-                                                    <li class="col-lg-3 col-md-4 col-sm-5 col-xs-4 @if ($item->contains($episode)) active @endif">
-                                                        <a class="btn btn-default @if ($item->contains($episode)) btn-warm @endif" href="{{ $item->sortByDesc('type')->first()->getUrl() }}">{{$name}}</a>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="container">
-        <div class="row">
-            <div class="col-md-wide-7 col-xs-1 padding-0">
-                <div class="myui-panel myui-panel-bg clearfix">
-                    <div class="myui-panel-box clearfix">
-                        <div class="myui-panel_hd">
-                            <div class="myui-panel__head clearfix">
-                                <h3 class="title">{{ $currentMovie->name }} - {{ $currentMovie->origin_name }} ({{ $currentMovie->publish_year }})</h3>
-                            </div>
-                        </div>
-                        <div class="myui-panel_bd">
-                            <div class="col-pd text-collapse content">
-                                <span class="text-muted"></span><span class="sketch content">
-                                    <div class="the_tag_list">
-                                        @foreach ($currentMovie->tags as $tag)
-                                            <a href="{{ $tag->getUrl() }}" rel="tag">{{ $tag->name }}</a>
-                                        @endforeach
-                                    </div>
-                                </span>
-                                <span class="data" style="display: none;">
-                                    @if ($currentMovie->content)
-                                        {!! $currentMovie->content !!}
-                                    @else
-                                        <p>Hãy xem phim để cảm nhận nhé</p>
-                                    @endif
-                                </span>
-                                <a class="details" href="javascript:;">Xem thêm <i class="fa fa-angle-down"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="myui-panel myui-panel-bg clearfix">
-                    <div class="myui-panel-box clearfix">
-                        <div class="myui-panel_hd">
-                            <div class="myui-panel__head active bottom-line clearfix">
-                                <h3 class="title">Bình luận</h3>
-                            </div>
-                        </div>
+    @php
+        $servers = $currentMovie->episodes->sortBy([['server', 'asc']])->groupBy('server');
+    @endphp
 
-                        <div class="tab-content myui-panel_bd" style="background-color: #fff; border-radius: 20px;">
-                            <div class="fb-comments" data-href="{{ $currentMovie->getUrl() }}" data-width="100%"
-                                data-colorscheme="dark" data-numposts="5" data-order-by="reverse_time" data-lazy="true"></div>
-                        </div>
-                    </div>
+    <div class="nf-wrap nf-watch">
+        <div class="nf-watch__main">
+            <div class="nf-watch__stage">
+                <div class="myui-player__box player-fixed">
+                    <a class="player-fixed-off" href="javascript:;" style="display: none;"><i class="fa fa-close"></i></a>
+                    <div id="player-area" class="myui-player__video embed-responsive clearfix"></div>
                 </div>
-                @include('themes::themehhtq.inc.interested')
             </div>
-            @include('themes::themehhtq.inc.sidebar')
+
+            <div class="nf-watch__sources">
+                @foreach ($currentMovie->episodes->where('slug', $episode->slug)->where('server', $episode->server) as $server)
+                    <a href="javascript:;" data-id="{{ $server->id }}" data-link="{{ $server->link }}" data-type="{{ $server->type }}"
+                        onclick="chooseStreamingServer(this)" class="nf-chip streaming-server">
+                        <i class="fa fa-play"></i> VIP #{{ $loop->index + 1 }}
+                    </a>
+                @endforeach
+                <a href="javascript:;" class="nf-chip" onclick="window.location.reload()"><i class="fa fa-refresh"></i> <span data-en="Reload">Tải lại</span></a>
+                <span class="nf-watch__hint" data-en="Playback problem? Switch source or reload.">Lỗi phát? Đổi nguồn hoặc tải lại trang.</span>
+            </div>
+
+            <div class="nf-watch__info">
+                <h1 class="nf-watch__title"><span data-en="{{ \Movie\ThemeHhtq\Support\En::title($currentMovie) }}">{{ $currentMovie->name }}</span> <span class="nf-watch__ep" data-en="Episode {{ $episode->name }}">Tập {{ $episode->name }}</span></h1>
+                <a class="nf-watch__origin" href="{{ $currentMovie->getUrl() }}">
+                    <span data-en="{{ $currentMovie->name }}">{{ $currentMovie->origin_name }}</span> ({{ $currentMovie->publish_year }}) · <span data-en="Movie info">Thông tin phim</span> <i class="fa fa-angle-right"></i>
+                </a>
+                <div class="nf-detail__rating">
+                    <input id="hint_current" type="hidden" value="">
+                    <input id="score_current" type="hidden" value="{{ $currentMovie->getRatingStar() }}">
+                    <div id="star" data-score="{{ $currentMovie->getRatingStar() }}" style="cursor: pointer;"></div>
+                    <span id="hint"></span>
+                    <div id="div_average">
+                        <span class="average" id="average">{{ $currentMovie->getRatingStar() }}</span> <span data-en="points">điểm</span> ·
+                        <span id="rate_count">{{ $currentMovie->getRatingCount() }}</span> <span data-en="votes">lượt</span>
+                    </div>
+                    <meta itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating" />
+                    <meta itemprop="ratingValue" content="{{ $currentMovie->getRatingStar() }}" />
+                    <meta itemprop="ratingcount" content="{{ $currentMovie->getRatingCount() }}" />
+                    <meta itemprop="bestRating" content="10" />
+                    <meta itemprop="worstRating" content="1" />
+                </div>
+            </div>
         </div>
+
+        <aside class="nf-watch__side">
+            <section class="nf-box nf-episodes">
+                <h3 class="nf-box__title" data-en="Episode list">Danh sách tập</h3>
+                @if (count($servers) > 1)
+                    <ul class="nf-servers">
+                        @foreach ($servers as $server => $data)
+                            <li class="@if ($episode->server == $server) active @endif">
+                                <a href="#player{{ $loop->index }}" data-toggle="tab" data-en="{{ \Movie\ThemeHhtq\Support\En::language($server) }}">{{ $server }}</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+                <div class="tab-content">
+                    @foreach ($servers as $server => $data)
+                        <div id="player{{ $loop->index }}" class="tab-pane fade in @if ($episode->server == $server) active @endif">
+                            <ul class="nf-episodes__list">
+                                @foreach ($data->sortByDesc('name', SORT_NATURAL)->groupBy('name') as $name => $item)
+                                    <li>
+                                        <a class="@if ($item->contains($episode)) is-current @endif"
+                                            href="{{ $item->sortByDesc('type')->first()->getUrl() }}">{{ $name }}</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <div class="nf-wrap nf-detail__body">
+        <div class="nf-detail__col">
+            <section class="nf-box">
+                <details class="nf-more">
+                    <summary class="nf-box__title" data-en="Synopsis">Nội dung phim</summary>
+                    <div class="nf-detail__content">
+                        @if ($currentMovie->content)
+                            {!! $currentMovie->content !!}
+                        @else
+                            <p data-en="Watch the movie to find out.">Hãy xem phim để cảm nhận nhé</p>
+                        @endif
+                    </div>
+                </details>
+                @if (count($currentMovie->tags))
+                    <div class="nf-tags">
+                        @foreach ($currentMovie->tags as $tag)
+                            <a href="{{ $tag->getUrl() }}" rel="tag">{{ $tag->name }}</a>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+
+            @if (setting('site_scripts_facebook_sdk'))
+                <section class="nf-box nf-comments">
+                    <h3 class="nf-box__title" data-en="Comments">Bình luận</h3>
+                    <div class="fb-comments" data-href="{{ $currentMovie->getUrl() }}" data-width="100%"
+                        data-colorscheme="dark" data-numposts="5" data-order-by="reverse_time" data-lazy="true"></div>
+                </section>
+            @endif
+
+            @include('themes::themehhtq.inc.interested')
+        </div>
+        @include('themes::themehhtq.inc.sidebar')
     </div>
 @endsection
 
@@ -161,10 +124,10 @@
     <script src="/js/jwplayer.hlsjs.min.js"></script>
 
     <script>
-        jQuery(document).ready(function() {
-            jQuery('html, body').animate({
-                scrollTop: jQuery('#player-area').offset().top
-            }, 'slow');
+        // đưa tập đang xem vào giữa danh sách (chỉ cuộn trong khung danh sách)
+        document.querySelectorAll('.nf-episodes__list a.is-current').forEach(function(a) {
+            var list = a.closest('.nf-episodes__list');
+            list.scrollTop = a.offsetTop - list.clientHeight / 2;
         });
     </script>
 
@@ -191,9 +154,9 @@
 
 
             Array.from(document.getElementsByClassName('streaming-server')).forEach(server => {
-                server.classList.remove('btn-warm');
+                server.classList.remove('is-current');
             })
-            el.classList.add('btn-warm');
+            el.classList.add('is-current');
 
             renderPlayer(type, link, id);
         }
@@ -425,7 +388,7 @@
                             type: 'post',
                             dataType: 'json',
                             success: function(res) {
-                                alert("Đánh giá của bạn đã được gửi đi!")
+                                alert(document.documentElement.lang === 'en' ? "Your rating has been sent!" : "Đánh giá của bạn đã được gửi đi!")
                                 rated = true;
                             }
                         });

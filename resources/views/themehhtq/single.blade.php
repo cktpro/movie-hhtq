@@ -17,159 +17,99 @@
 @endphp
 
 @section('content')
-    <div class="container">
-        <div class="row">
-            <div class="myui-panel col-pd clearfix">
-                <div class="myui-content__thumb">
-                    <a class="myui-vodlist__thumb img-md-220 img-sm-220 img-xs-130 picture" href="{{ $watch_url }}"
-                        title="{{ $currentMovie->name }}">
-                        <img class="lazyload" src="{{ $currentMovie->getThumbUrl() }}"
-                            data-original="{{ $currentMovie->getThumbUrl() }}" />
-                        <span class="play hidden-xs"></span></a>
-                    @if ($watch_url)
-                        <div class="imdbpost">
-                            <a class="btn btn-primary btn_watch" href="{{ $watch_url }}"><i class="fa fa-play-circle"
-                                    aria-hidden="true"></i> Xem Phim</a>
-                        </div>
+    <div class="nf-detail">
+        <div class="nf-detail__backdrop" style="background-image: url('{{ $currentMovie->getThumbUrl() }}');"></div>
+        <div class="nf-wrap nf-detail__main">
+            <div class="nf-detail__poster">
+                <img src="{{ $currentMovie->getThumbUrl() }}" alt="{{ $currentMovie->name }}">
+            </div>
+            <div class="nf-detail__info">
+                <h1 class="nf-detail__title" data-en="{{ \Movie\ThemeHhtq\Support\En::title($currentMovie) }}">{{ $currentMovie->name }}</h1>
+                <h2 class="nf-detail__origin" data-en="{{ $currentMovie->name }}">{{ $currentMovie->origin_name }}</h2>
+                <div class="nf-detail__badges">
+                    @if ($currentMovie->episode_current)
+                        <span class="nf-hero__badge" data-en="{{ \Movie\ThemeHhtq\Support\En::status($currentMovie->episode_current) }}">{{ $currentMovie->episode_current }}</span>
+                    @endif
+                    @if ($currentMovie->publish_year)
+                        <span>{{ $currentMovie->publish_year }}</span>
+                    @endif
+                    @if ($currentMovie->language)
+                        <span data-en="{{ \Movie\ThemeHhtq\Support\En::language($currentMovie->language) }}">{{ $currentMovie->language }}</span>
                     @endif
                 </div>
-                <div class="myui-content__detail">
-                    <h1 class="title text-fff">{{ $currentMovie->name }}</h1>
-                    <h2 class="font-14">{{ $currentMovie->origin_name }} ({{ $currentMovie->publish_year }})</h2>
-                    <div class="box-rating">
-                        <input id="hint_current" type="hidden" value="">
-                        <input id="score_current" type="hidden"
-                            value="{{$currentMovie->getRatingStar()}}">
-                        <div id="star" data-score="{{$currentMovie->getRatingStar()}}"
-                            style="cursor: pointer; float: left; width: 200px;">
-                        </div>
-                        <span id="hint"></span>
-                        <div id="div_average" style="float:left; line-height:20px; margin:0 5px; ">(<span class="average"
-                                id="average">{{$currentMovie->getRatingStar()}}</span> đ/<span
-                                id="rate_count"> /
-                                {{$currentMovie->getRatingCount()}}</span> lượt)
-                        </div>
-                        <meta itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating" />
-                        <meta itemprop="ratingValue" content="{{$currentMovie->getRatingStar()}}" />
-                        <meta itemprop="ratingcount" content="{{$currentMovie->getRatingCount()}}" />
-                        <meta itemprop="bestRating" content="10" />
-                        <meta itemprop="worstRating" content="1" />
+                <div class="nf-detail__rating">
+                    <input id="hint_current" type="hidden" value="">
+                    <input id="score_current" type="hidden" value="{{ $currentMovie->getRatingStar() }}">
+                    <div id="star" data-score="{{ $currentMovie->getRatingStar() }}" style="cursor: pointer;"></div>
+                    <span id="hint"></span>
+                    <div id="div_average">
+                        <span class="average" id="average">{{ $currentMovie->getRatingStar() }}</span> <span data-en="points">điểm</span> ·
+                        <span id="rate_count">{{ $currentMovie->getRatingCount() }}</span> <span data-en="votes">lượt</span>
                     </div>
-                    <div class="myui-panel myui-panel-bg clearfix" id="desc">
-                        <div class="myui-panel-box clearfix">
-                            <div class="myui-panel_bd">
-                                <div class="col-pd text-collapse content">
-                                    <ul>
-                                        <li>
-                                            Trạng thái <span class='quality1'><i class='fa fa-play-circle'
-                                                            aria-hidden='true'></i>
-                                                        {{ $currentMovie->episode_current }}
-                                                        {{ $currentMovie->language }}</span>
-                                        </li>
-                                        <li>Năm phát hành: <a href=""
-                                                rel="tag">{{ $currentMovie->publish_year }}</a>
-                                        </li>
-                                        <li>Số tập:<span class='episode'> {{ $currentMovie->episode_total }}</span></li>
-                                        <li>Quốc gia:
-                                            {!! $currentMovie->regions->map(function ($region) {
-                                                    return '<a href="' .
-                                                        $region->getUrl() .
-                                                        '" title="' .
-                                                        $region->name .
-                                                        '" rel="region tag">' .
-                                                        $region->name .
-                                                        '</a>';
-                                                })->implode(', ') !!}
-                                        <li>Thể loại:
-                                            {!! $currentMovie->categories->map(function ($category) {
-                                                    return '<a href="' .
-                                                        $category->getUrl() .
-                                                        '" title="' .
-                                                        $category->name .
-                                                        '" rel="category tag">' .
-                                                        $category->name .
-                                                        '</a>';
-                                                })->implode(', ') !!}
-                                        </li>
-                                        <li>Đạo diễn:
-                                            {!! $currentMovie->directors->map(function ($director) {
-                                                    return '<a href="' .
-                                                        $director->getUrl() .
-                                                        '" title="' .
-                                                        $director->name .
-                                                        '" rel="director tag">' .
-                                                        $director->name .
-                                                        '</a>';
-                                                })->implode(', ') !!}
-                                        </li>
-                                        <li>Diễn viên:
-                                            {!! $currentMovie->actors->map(function ($actor) {
-                                                    return '<a href="' .
-                                                        $actor->getUrl() .
-                                                        '" title="' .
-                                                        $actor->name .
-                                                        '" rel="actor tag">' .
-                                                        $actor->name .
-                                                        '</a>';
-                                                })->implode(', ') !!}
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <meta itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating" />
+                    <meta itemprop="ratingValue" content="{{ $currentMovie->getRatingStar() }}" />
+                    <meta itemprop="ratingcount" content="{{ $currentMovie->getRatingCount() }}" />
+                    <meta itemprop="bestRating" content="10" />
+                    <meta itemprop="worstRating" content="1" />
+                </div>
+                <div class="nf-detail__actions">
+                    @if ($watch_url)
+                        <a class="nf-hero__btn nf-detail__watch" href="{{ $watch_url }}"><i class="fa fa-play"></i> <span data-en="Watch now">Xem phim</span></a>
+                    @else
+                        <span class="nf-hero__btn nf-hero__btn--info" data-en="Coming soon">Phim đang cập nhật</span>
+                    @endif
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="col-md-wide-7 col-xs-1 padding-0">
-                <div class="myui-panel myui-panel-bg clearfix" id="desc">
-                    <div class="myui-panel-box clearfix">
-                        <div class="myui-panel_hd">
-                            <div class="myui-panel__head active bottom-line clearfix">
-                                <h3 class="title">Nội dung chi tiết</h3>
-                            </div>
-                        </div>
-                        <div class="myui-panel_bd">
-                            <div class="col-pd text-collapse content">
-                                <span class="sketch content">
-                                    @if ($currentMovie->content)
-                                        {!! $currentMovie->content !!}
-                                    @else
-                                        <p>Hãy xem phim để cảm nhận nhé</p>
-                                    @endif
-                                </span>
-                                <div class="the_tag_list">
-                                    @foreach ($currentMovie->tags as $tag)
-                                        <a href="{{ $tag->getUrl() }}" rel="tag">{{ $tag->name }}</a>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    </div>
 
-                <div class="myui-panel myui-panel-bg clearfix">
-                    <div class="myui-panel-box clearfix">
-                        <div class="myui-panel_hd">
-                            <div class="myui-panel__head active bottom-line clearfix">
-                                <h3 class="title">Bình luận</h3>
-                            </div>
-                        </div>
-
-                        <div class="tab-content myui-panel_bd" style="background-color: #fff; border-radius: 20px;">
-                            <div class="fb-comments" data-href="{{ $currentMovie->getUrl() }}" data-width="100%"
-                                data-colorscheme="dark" data-numposts="5" data-order-by="reverse_time" data-lazy="true"></div>
-                        </div>
-                    </div>
+    <div class="nf-wrap nf-detail__body">
+        <div class="nf-detail__col">
+            <section class="nf-box">
+                <h3 class="nf-box__title" data-en="Synopsis">Nội dung phim</h3>
+                <div class="nf-detail__content">
+                    @if ($currentMovie->content)
+                        {!! $currentMovie->content !!}
+                    @else
+                        <p data-en="Watch the movie to find out.">Hãy xem phim để cảm nhận nhé</p>
+                    @endif
                 </div>
-                <script type="text/javascript">
-                    $(".tab-pane:first,.nav-tabs li:first").addClass("active");
-                </script>
-                @include('themes::themehhtq.inc.interested')
-            </div>
-            @include('themes::themehhtq.inc.sidebar')
+                <dl class="nf-facts">
+                    @if ($currentMovie->episode_total)
+                        <dt data-en="Episodes">Số tập</dt>
+                        <dd data-en="{{ \Movie\ThemeHhtq\Support\En::status($currentMovie->episode_total) }}">{{ $currentMovie->episode_total }}</dd>
+                    @endif
+                    @foreach (['Quốc gia' => $currentMovie->regions, 'Thể loại' => $currentMovie->categories, 'Đạo diễn' => $currentMovie->directors, 'Diễn viên' => $currentMovie->actors] as $label => $terms)
+                        @if (count($terms))
+                            <dt data-en="{{ ['Quốc gia' => 'Country', 'Thể loại' => 'Genre', 'Đạo diễn' => 'Director', 'Diễn viên' => 'Cast'][$label] }}">{{ $label }}</dt>
+                            <dd>
+                                @foreach ($terms as $term)
+                                    <a href="{{ $term->getUrl() }}" title="{{ $term->name }}" data-en="{{ \Movie\ThemeHhtq\Support\En::term($term->name) }}">{{ $term->name }}</a>{{ $loop->last ? '' : ',' }}
+                                @endforeach
+                            </dd>
+                        @endif
+                    @endforeach
+                </dl>
+                @if (count($currentMovie->tags))
+                    <div class="nf-tags">
+                        @foreach ($currentMovie->tags as $tag)
+                            <a href="{{ $tag->getUrl() }}" rel="tag">{{ $tag->name }}</a>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+
+            @if (setting('site_scripts_facebook_sdk'))
+                <section class="nf-box nf-comments">
+                    <h3 class="nf-box__title" data-en="Comments">Bình luận</h3>
+                    <div class="fb-comments" data-href="{{ $currentMovie->getUrl() }}" data-width="100%"
+                        data-colorscheme="dark" data-numposts="5" data-order-by="reverse_time" data-lazy="true"></div>
+                </section>
+            @endif
+
+            @include('themes::themehhtq.inc.interested')
         </div>
+        @include('themes::themehhtq.inc.sidebar')
     </div>
 @endsection
 
@@ -203,7 +143,7 @@
                             type: 'post',
                             dataType: 'json',
                             success: function(res) {
-                                alert("Đánh giá của bạn đã được gửi đi!")
+                                alert(document.documentElement.lang === 'en' ? "Your rating has been sent!" : "Đánh giá của bạn đã được gửi đi!")
                                 rated = true;
                             }
                         });
