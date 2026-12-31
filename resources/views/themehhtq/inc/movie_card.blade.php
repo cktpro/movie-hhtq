@@ -1,6 +1,6 @@
 <div class="myui-vodlist__box">
     <a href="{{ $movie->getUrl() }}" class="myui-vodlist__thumb" title="{{ $movie->name }}"
-        style="background: url({{ $movie->getThumbUrl() }});">
+        data-nf-bg="{{ $movie->getThumbUrl() }}">
         <span class="play hidden-xs"></span>
         @if ($movie->episode_current)
             <span class="nf-card__ep" data-en="{{ \Movie\ThemeHhtq\Support\En::status($movie->episode_current) }}">{{ $movie->episode_current }}</span>

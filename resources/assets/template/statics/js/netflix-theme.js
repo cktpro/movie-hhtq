@@ -122,3 +122,31 @@
         save('nf-lang', en ? 'en' : 'vi');
     });
 })();
+
+/* poster chỉ tải khi gần tới màn hình */
+(function () {
+    var posters = document.querySelectorAll('[data-nf-bg]');
+
+    function show(el) {
+        el.style.background = 'url("' + el.getAttribute('data-nf-bg') + '")';
+        el.removeAttribute('data-nf-bg');
+    }
+
+    if (!('IntersectionObserver' in window)) {
+        Array.prototype.forEach.call(posters, show);
+        return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                observer.unobserve(entry.target);
+                show(entry.target);
+            }
+        });
+    }, { rootMargin: '300px 0px' });
+
+    Array.prototype.forEach.call(posters, function (el) {
+        observer.observe(el);
+    });
+})();

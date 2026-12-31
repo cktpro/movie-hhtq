@@ -37,7 +37,7 @@
     <script type="text/javascript" src="{{ asset('/themes/hhtq/template/statics/js/jquery-3.6.1.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('/themes/hhtq/template/statics/js/mytheme-site7839.js') }}"></script>
     <script type="text/javascript" src="{{ asset('/themes/hhtq/template/statics/js/mytheme-ui.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('/themes/hhtq/template/statics/js/netflix-theme.js') }}" defer></script>
+    <script type="text/javascript" src="{{ asset('/themes/hhtq/template/statics/js/netflix-theme.js') }}?v=2" defer></script>
 @endpush
 
 @section('body')
